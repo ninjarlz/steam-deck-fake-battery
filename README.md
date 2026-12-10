@@ -69,9 +69,21 @@ The memory HUD photos show two snapshots. During the AC run, I saw the allocatio
 
 I removed the DXVK overrides before trying the original shim. The photos above are from my baseline and DXVK runs.
 
-## Build and install
+## Download or build
 
-Use x86-64 Linux with GCC, GNU Make, Bash, and glibc development headers. Build on a system with a glibc version compatible with the Proton runtime. A library built on a newer distribution can require symbols unavailable in an older runtime. The x86-64 cloud build requires glibc 2.34 or newer. To inspect the requirements of your build, run `readelf --version-info libfakebattery.so`.
+### Download a release
+
+Download `steam-deck-fake-battery-linux-x86_64.tar.gz` and `SHA256SUMS` from [GitHub Releases](https://github.com/ninjarlz/steam-deck-fake-battery/releases). The archive contains the library, launcher, and license. GitHub Actions builds it on Ubuntu 22.04 for 64-bit Linux. The runtime must provide glibc 2.34 or newer.
+
+Run these commands in the directory containing both downloads, then continue with the installation below.
+
+```sh
+sha256sum -c SHA256SUMS && tar -xzf steam-deck-fake-battery-linux-x86_64.tar.gz
+```
+
+### Build from source
+
+Use x86-64 Linux with GCC, GNU Make, Bash, and glibc development headers. Build on a system with a glibc version compatible with the Proton runtime. A library built on a newer distribution can require symbols unavailable in an older runtime. To inspect the requirements of your build, run `readelf --version-info libfakebattery.so`.
 
 ```sh
 git clone https://github.com/ninjarlz/steam-deck-fake-battery.git
@@ -79,7 +91,9 @@ cd steam-deck-fake-battery
 make
 ```
 
-With the built library and launcher available in the current directory on the Deck, install them as your regular user.
+## Install on Steam Deck
+
+With the library and launcher available in the current directory on the Deck, install them as your regular user.
 
 ```sh
 install -d "$HOME/.local/share/wh3-fakebattery"
@@ -119,5 +133,9 @@ done
 When `FAKE_BATTERY=1`, the library interposes glibc `fopen()` and `fopen64()`. It checks that the original file opens and that the path identifies a direct attribute of a device under `/sys/class/power_supply/`. It substitutes `0\n` for `online` on devices reporting type `Mains`, and `Discharging\n` for `status` on devices reporting type `Battery`. Missing or unreadable type files, other device types, and update modes pass through to libc. Supported substitution modes are `r`, `rb`, `re`, `rbe`, and `reb`.
 
 Substituted reads use `fmemopen()` streams. Callers that need `fileno()`, use lower-level APIs such as `open()`, or spell sysfs paths differently fall outside the supported interface. Any compatible process that inherits the launch environment can load the shim. The x86-64 build targets 64-bit Linux processes. Steam runtime visibility and anti-cheat compatibility depend on the target. Use this experiment with the tested game in offline play.
+
+## Publishing a release
+
+After merging to `main`, create a version tag such as `v0.1.0` on the commit to release and push the tag. GitHub Actions builds the archive and publishes it with its checksum. Pull requests and pushes to `main` build the same archive as a workflow artifact.
 
 License is [MIT](LICENSE).
