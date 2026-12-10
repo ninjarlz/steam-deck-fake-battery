@@ -14,6 +14,8 @@ I play **Immortal Empires** on **Proton Experimental**, at **1024×600** with **
 
 In WH3’s **Advanced** graphics menu, I use **100% resolution scale**, **FXAA**, **16× anisotropic filtering**, and **Large unit size**. I leave **Unlimited video memory** enabled and **V-sync** disabled. Shadows, grass, terrain, and buildings are set to **Medium**, with **Low** VFX, lighting, and fog. FSR upscaling is handled by SteamOS.
 
+[![WARHAMMER III Advanced graphics settings on my Steam Deck](evidence/wh3-advanced-graphics-settings.png)](evidence/wh3-advanced-graphics-settings.png)
+
 This shim may also be useful in other Total War titles that share the engine and have a built-in battery-mode frame cap. I've only run into this charger slowdown in WARHAMMER III. Immortal Empires is the most demanding Total War campaign I've played on the Deck.
 
 ## DXVK workaround without the shim
