@@ -4,7 +4,7 @@ I was playing the Windows version of **Total War: WARHAMMER III** through Proton
 
 The game still held 30 FPS on battery with the SteamOS frame limiter disabled. I couldn't find an in-game setting to turn that cap off, so it appears to be built into the game's battery mode. My guess is that this mode changes how the engine queues or presents frames even when the picture looks the same. Reducing the DXVK frame-latency limit helped on the charger, and the DXVK HUD showed nearly identical draw-call and submission counts. Those observations make frame queueing worth investigating. The exact cause is still open.
 
-I built a small `LD_PRELOAD` shim to see what would happen if the Proton launch processes read battery status while the Deck was plugged in. With the original shim active, I was back to a **steady 30 FPS**, with the same GPU usage, clock speed, and frame pacing as on battery. The Deck kept charging normally throughout the run.
+I built a small `LD_PRELOAD` shim to see what would happen if the Proton launch processes read battery status while the Deck was plugged in. With the fake-battery workaround active, I was back to a **steady 30 FPS**, with the same GPU usage, clock speed, and frame pacing as on battery. The Deck kept charging normally throughout the run.
 
 ## My Steam Deck setup
 
@@ -31,7 +31,7 @@ I took these approximate readings on my Deck with the camera still in the same c
 | Battery | 30 | ~83–88% | ~900–1,060 MHz | Consistent |
 | Original charger | ~19–23 | ~94–99% | ~1,337–1,455 MHz | Uneven |
 | Charger with DXVK `dxgi.maxFrameLatency = 1` | ~30 | — | Elevated | Less consistent than on battery |
-| Charger with the original shim | 30 | Same as on battery | Same as on battery | Same as on battery |
+| Charger with the fake-battery workaround | 30 | Same as on battery | Same as on battery | Same as on battery |
 
 ### Battery and charger comparison
 
@@ -67,7 +67,7 @@ The memory HUD photos show two snapshots. During the AC run, I saw the allocatio
 
 ### What changed with the shim
 
-I removed the DXVK overrides before trying the original shim. The photos above are from my baseline and DXVK runs.
+I removed the DXVK overrides before trying the fake-battery workaround. The photos above are from my baseline and DXVK runs.
 
 ## Download or build
 
