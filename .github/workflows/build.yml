@@ -1,0 +1,57 @@
+name: Build and release
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build and package
+        run: |
+          make
+          mkdir -p dist
+          archive=steam-deck-fake-battery-linux-x86_64.tar.gz
+          tar -czf "dist/$archive" libfakebattery.so launch.sh LICENSE
+          cd dist
+          sha256sum "$archive" > SHA256SUMS
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: steam-deck-fake-battery-linux-x86_64
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: steam-deck-fake-battery-linux-x86_64
+          path: dist
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS
+          gh release create --verify-tag --generate-notes -- "$RELEASE_TAG" \
+            steam-deck-fake-battery-linux-x86_64.tar.gz SHA256SUMS

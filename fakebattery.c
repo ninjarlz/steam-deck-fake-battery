@@ -100,7 +100,8 @@ static FILE *open_with_override(const char *path, const char *mode, int large_fi
             if (getenv("FAKE_BATTERY_DEBUG") &&
                 !atomic_flag_test_and_set_explicit(&logged, memory_order_relaxed)) {
                 static const char message[] = "[fakebattery] substituted power_supply read\n";
-                (void)write(STDERR_FILENO, message, sizeof(message) - 1);
+                ssize_t written = write(STDERR_FILENO, message, sizeof(message) - 1);
+                (void)written; // Debug output is best effort.
             }
         }
     }
