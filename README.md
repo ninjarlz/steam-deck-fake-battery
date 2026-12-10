@@ -71,10 +71,6 @@ The memory HUD photos show two snapshots. During the AC run, I saw the allocatio
 | --- | --- |
 | [![DXVK memory and allocation HUD on battery](evidence/08_dxvk_memory_battery-cropped.jpg)](evidence/08_dxvk_memory_battery-cropped.jpg) | [![DXVK memory and allocation HUD on the charger](evidence/09_dxvk_memory_charger-cropped.jpg)](evidence/09_dxvk_memory_charger-cropped.jpg) |
 
-### What changed with the shim
-
-I removed the DXVK overrides before trying the fake-battery workaround. The photos above are from my baseline and DXVK runs.
-
 ## Download or build
 
 ### Download a release
