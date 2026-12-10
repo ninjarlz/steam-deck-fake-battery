@@ -12,6 +12,8 @@ I built a small `LD_PRELOAD` shim to see what would happen if the Proton launch 
 
 I play **Immortal Empires** on **Proton Experimental**, at **1024×600** with **SteamOS FSR** and **Medium textures**. Immortal Empires puts a lot of pressure on the Deck's shared memory, so I keep textures at Medium. The native Linux port from Feral Interactive runs better on my Deck, but every time I've tried Immortal Empires in that version, the campaign has ended in a `SIGSEGV` crash. That's why I use the Windows build through Proton. [GamingOnLinux forum discussion](https://www.gamingonlinux.com/forum/topic/5297/)
 
+In WH3’s **Advanced** graphics menu, I use **100% resolution scale**, **FXAA**, **16× anisotropic filtering**, and **Large unit size**. I leave **Unlimited video memory** enabled and **V-sync** disabled. Shadows, grass, terrain, and buildings are set to **Medium**, with **Low** VFX, lighting, and fog. FSR upscaling is handled by SteamOS.
+
 This shim may also be useful in other Total War titles that share the engine and have a built-in battery-mode frame cap. I've only run into this charger slowdown in WARHAMMER III. Immortal Empires is the most demanding Total War campaign I've played on the Deck.
 
 ## DXVK workaround without the shim
