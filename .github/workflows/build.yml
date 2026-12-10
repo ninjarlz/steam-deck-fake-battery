@@ -14,20 +14,27 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
       - name: Build and package
         run: |
-          make
+          if ! output=$(make 2>&1); then
+            printf '%s\n' "$output"
+            output=${output//%/%25}
+            output=${output//$'\n'/%0A}
+            printf '::error::%s\n' "$output"
+            exit 1
+          fi
+          printf '%s\n' "$output"
           mkdir -p dist
           archive=steam-deck-fake-battery-linux-x86_64.tar.gz
           tar -czf "dist/$archive" libfakebattery.so launch.sh LICENSE
           cd dist
           sha256sum "$archive" > SHA256SUMS
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: steam-deck-fake-battery-linux-x86_64
           path: dist/
@@ -40,7 +47,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v6
         with:
           name: steam-deck-fake-battery-linux-x86_64
           path: dist
