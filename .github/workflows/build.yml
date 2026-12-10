@@ -6,17 +6,25 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to publish
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   build:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || '' }}
 
       - name: Build and package
         run: |
@@ -34,8 +42,10 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     needs: build
+    concurrency:
+      group: release-${{ inputs.tag || github.ref_name }}
     runs-on: ubuntu-22.04
     permissions:
       contents: write
@@ -49,9 +59,47 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
+          set -E
+          failure_log=$(mktemp)
+          trap 'rm -f -- "$failure_log"' EXIT
+          report_failure() {
+            local message
+            message=$(tail -c 4000 "$failure_log")
+            message=${message//%/%25}
+            message=${message//$'\r'/%0D}
+            message=${message//$'\n'/%0A}
+            printf '::error title=Release publishing failed::%s\n' "$message"
+          }
+          trap report_failure ERR
+          exec 2>"$failure_log"
+          [[ "$RELEASE_TAG" == v* ]] || { echo "Expected a version tag starting with v" >&2; exit 1; }
           cd dist
           sha256sum -c SHA256SUMS
-          gh release create --verify-tag --generate-notes -- "$RELEASE_TAG" \
-            steam-deck-fake-battery-linux-x86_64.tar.gz SHA256SUMS
+          archive=steam-deck-fake-battery-linux-x86_64.tar.gz
+          if release=$(gh release view "$RELEASE_TAG" --json isDraft,assets 2>&1); then
+            echo "Using existing release $RELEASE_TAG"
+          elif [[ "$release" == "release not found" ]]; then
+            gh release create "$RELEASE_TAG" --verify-tag --draft --title "$RELEASE_TAG" \
+              --notes "Linux x86-64 build and SHA-256 checksum."
+            release='{"isDraft":true,"assets":[]}'
+          else
+            printf '%s\n' "$release" >&2
+            exit 1
+          fi
+
+          if jq -e --arg archive "$archive" \
+            '(.assets | map(select(.state == "uploaded") | .name)) |
+             (index($archive) != null and index("SHA256SUMS") != null)' \
+            <<< "$release" >/dev/null; then
+            mkdir -p existing
+            gh release download "$RELEASE_TAG" --pattern "$archive" --pattern SHA256SUMS --dir existing
+            (cd existing && sha256sum -c SHA256SUMS)
+          else
+            gh release upload "$RELEASE_TAG" "$archive" SHA256SUMS --clobber
+          fi
+
+          if jq -e '.isDraft' <<< "$release" >/dev/null; then
+            gh release edit "$RELEASE_TAG" --draft=false
+          fi

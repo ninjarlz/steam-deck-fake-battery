@@ -138,4 +138,6 @@ Substituted reads use `fmemopen()` streams. Callers that need `fileno()`, use lo
 
 After merging to `main`, create a version tag such as `v0.1.0` on the commit to release and push the tag. GitHub Actions builds the archive and publishes it with its checksum. Pull requests and pushes to `main` build the same archive as a workflow artifact.
 
+To retry publication for an existing tag, open **Actions → Build and release → Run workflow**, select `main`, and enter the tag. The workflow builds from that tag and can complete an existing draft or add missing downloads to a published release.
+
 License is [MIT](LICENSE).
