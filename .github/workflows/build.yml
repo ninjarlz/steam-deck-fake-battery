@@ -20,14 +20,7 @@ jobs:
 
       - name: Build and package
         run: |
-          if ! output=$(make 2>&1); then
-            printf '%s\n' "$output"
-            output=${output//%/%25}
-            output=${output//$'\n'/%0A}
-            printf '::error::%s\n' "$output"
-            exit 1
-          fi
-          printf '%s\n' "$output"
+          make
           mkdir -p dist
           archive=steam-deck-fake-battery-linux-x86_64.tar.gz
           tar -czf "dist/$archive" libfakebattery.so launch.sh LICENSE
