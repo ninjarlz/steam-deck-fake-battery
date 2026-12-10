@@ -1,5 +1,7 @@
 # Steam Deck Fake Battery
 
+[![Build status on main](https://github.com/ninjarlz/steam-deck-fake-battery/actions/workflows/build.yml/badge.svg?branch=main&event=push)](https://github.com/ninjarlz/steam-deck-fake-battery/actions/workflows/build.yml?query=branch%3Amain+event%3Apush)
+
 I was playing the Windows version of **Total War: WARHAMMER III** through Proton on my Steam Deck when I noticed something odd. In the same campaign-map spot, the game held a steady **30 FPS on battery** and dropped to **19–23 FPS as soon as I plugged in the original charger**. GPU usage and clock speed both went up, and frame times became uneven. The scene looked the same to me. Unplugging the charger brought back the steady 30 FPS.
 
 The game still held 30 FPS on battery with the SteamOS frame limiter disabled. I couldn't find an in-game setting to turn that cap off, so it appears to be built into the game's battery mode. My guess is that this mode changes how the engine queues or presents frames even when the picture looks the same. Reducing the DXVK frame-latency limit helped on the charger, and the DXVK HUD showed nearly identical draw-call and submission counts. Those observations make frame queueing worth investigating. The exact cause is still open.
